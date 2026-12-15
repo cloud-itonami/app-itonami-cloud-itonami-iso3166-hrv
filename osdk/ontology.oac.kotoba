@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-hrv
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.clouditonamiiso3166hrv.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-hrv")
+  (:iri-base "https://itonami.cloud/ns/cloud-itonami-iso3166-hrv#")
+
+  (class :cloud-itonami-iso3166-hrv/OperatorEntity
+    (:extends [:kotoba/Resource])
+    (:implements [:cloud-itonami-iso3166-hrv/DomainGovernedArtifact])
+    (:primary-key :cloud-itonami-iso3166-hrv/entityId)
+    (:required [:cloud-itonami-iso3166-hrv/entityId :cloud-itonami-iso3166-hrv/legalForm :cloud-itonami-iso3166-hrv/registrationNumber :cloud-itonami-iso3166-hrv/incorporationDate :cloud-itonami-iso3166-hrv/euMemberState :cloud-itonami-iso3166-hrv/isForeignInvestment])
+    (:invariant "An OperatorEntity must have a valid registrationNumber and incorporationDate before any MarketEntryPhase can be initiated.")
+    (:meaning "governed-subject"))
+
+  (class :cloud-itonami-iso3166-hrv/ProcurementProcedure
+    (:extends [:kotoba/Resource])
+    (:implements [:cloud-itonami-iso3166-hrv/DomainGovernedArtifact])
+    (:primary-key :cloud-itonami-iso3166-hrv/procedureId)
+    (:required [:cloud-itonami-iso3166-hrv/procedureId :cloud-itonami-iso3166-hrv/cpvCode :cloud-itonami-iso3166-hrv/issuingAuthority :cloud-itonami-iso3166-hrv/publicationDate :cloud-itonami-iso3166-hrv/deadlineDate :cloud-itonami-iso3166-hrv/estimatedValueEur :cloud-itonami-iso3166-hrv/procedureType :cloud-itonami-iso3166-hrv/entityId])
+    (:invariant "A ComplianceObligation linked to a ForeignInvestmentApproval cannot be marked fulfilled until the approval status is 'approved'.")
+    (:meaning "governed-artifact"))
+
+  (class :cloud-itonami-iso3166-hrv/ComplianceObligation
+    (:extends [:kotoba/Resource])
+    (:implements [:cloud-itonami-iso3166-hrv/DomainGovernedArtifact])
+    (:primary-key :cloud-itonami-iso3166-hrv/obligationId)
+    (:required [:cloud-itonami-iso3166-hrv/obligationId :cloud-itonami-iso3166-hrv/legalBasis :cloud-itonami-iso3166-hrv/obligationCategory :cloud-itonami-iso3166-hrv/isFulfilled :cloud-itonami-iso3166-hrv/dueDate :cloud-itonami-iso3166-hrv/severity :cloud-itonami-iso3166-hrv/entityId :cloud-itonami-iso3166-hrv/changeId])
+    (:invariant "Phases must be advanced sequentially; a phase cannot reach 'completed' unless all preceding phases are also 'completed'.")
+    (:meaning "workflow-state"))
+
+  (class :cloud-itonami-iso3166-hrv/ForeignInvestmentApproval
+    (:extends [:kotoba/Resource])
+    (:implements [:cloud-itonami-iso3166-hrv/DomainGovernedArtifact])
+    (:primary-key :cloud-itonami-iso3166-hrv/approvalId)
+    (:required [:cloud-itonami-iso3166-hrv/approvalId :cloud-itonami-iso3166-hrv/status :cloud-itonami-iso3166-hrv/submissionDate :cloud-itonami-iso3166-hrv/decisionDate :cloud-itonami-iso3166-hrv/securityScreeningRequired :cloud-itonami-iso3166-hrv/reviewingMinistry :cloud-itonami-iso3166-hrv/entityId])
+    (:invariant "A RegulatoryChange with isMonitored=true must have effectiveDate set; changes with effectiveDate in the past must be linked to at least one")
+    (:meaning "governed-artifact"))
+
+  (class :cloud-itonami-iso3166-hrv/MarketEntryPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:cloud-itonami-iso3166-hrv/DomainGovernedArtifact])
+    (:primary-key :cloud-itonami-iso3166-hrv/phaseId)
+    (:required [:cloud-itonami-iso3166-hrv/phaseId :cloud-itonami-iso3166-hrv/phaseName :cloud-itonami-iso3166-hrv/status :cloud-itonami-iso3166-hrv/startedAt :cloud-itonami-iso3166-hrv/completedAt :cloud-itonami-iso3166-hrv/governorOverride :cloud-itonami-iso3166-hrv/entityId])
+    (:invariant "A ProcurementProcedure must have a deadlineDate strictly after its publicationDate, and estimatedValueEur must be non-negative.")
+    (:meaning "governed-artifact"))
+
+  (class :cloud-itonami-iso3166-hrv/RegulatoryChange
+    (:extends [:kotoba/Resource])
+    (:implements [:cloud-itonami-iso3166-hrv/DomainGovernedArtifact])
+    (:primary-key :cloud-itonami-iso3166-hrv/changeId)
+    (:required [:cloud-itonami-iso3166-hrv/changeId :cloud-itonami-iso3166-hrv/changeDescription :cloud-itonami-iso3166-hrv/effectiveDate :cloud-itonami-iso3166-hrv/affectedObligations :cloud-itonami-iso3166-hrv/sourcePublication :cloud-itonami-iso3166-hrv/isMonitored])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A monitored regulatory change affecting Croatian market-entry or procurement compliance."))
+
+  (relation :cloud-itonami-iso3166-hrv/operatorProcurementParticipation
+    (:from :cloud-itonami-iso3166-hrv/OperatorEntity)
+    (:to :cloud-itonami-iso3166-hrv/ProcurementProcedure)
+    (:foreign-key :cloud-itonami-iso3166-hrv/entityId))
+
+  (relation :cloud-itonami-iso3166-hrv/operatorComplianceObligations
+    (:from :cloud-itonami-iso3166-hrv/OperatorEntity)
+    (:to :cloud-itonami-iso3166-hrv/ComplianceObligation)
+    (:foreign-key :cloud-itonami-iso3166-hrv/entityId))
+
+  (relation :cloud-itonami-iso3166-hrv/operatorForeignInvestmentApproval
+    (:from :cloud-itonami-iso3166-hrv/OperatorEntity)
+    (:to :cloud-itonami-iso3166-hrv/ForeignInvestmentApproval)
+    (:foreign-key :cloud-itonami-iso3166-hrv/entityId))
+
+  (relation :cloud-itonami-iso3166-hrv/operatorMarketEntryPhases
+    (:from :cloud-itonami-iso3166-hrv/OperatorEntity)
+    (:to :cloud-itonami-iso3166-hrv/MarketEntryPhase)
+    (:foreign-key :cloud-itonami-iso3166-hrv/entityId))
+
+  (relation :cloud-itonami-iso3166-hrv/regulatoryChangeAffectsObligation
+    (:from :cloud-itonami-iso3166-hrv/RegulatoryChange)
+    (:to :cloud-itonami-iso3166-hrv/ComplianceObligation)
+    (:foreign-key :cloud-itonami-iso3166-hrv/changeId))
+
+  (action :cloud-itonami-iso3166-hrv/register-operator-entity
+    (:target :cloud-itonami-iso3166-hrv/OperatorEntity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register a new market-entry operator entity with Croatian OIB and EU member-state details."))
+
+  (action :cloud-itonami-iso3166-hrv/submit-foreign-investment-approval
+    (:target :cloud-itonami-iso3166-hrv/ForeignInvestmentApproval)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submit a foreign investment approval application under NN 136/2025 for an operator entity."))
+
+  (action :cloud-itonami-iso3166-hrv/advance-market-entry-phase
+    (:target :cloud-itonami-iso3166-hrv/MarketEntryPhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transition a market-entry phase to the next status, subject to compliance governor approval."))
+
+  (action :cloud-itonami-iso3166-hrv/fulfill-compliance-obligation
+    (:target :cloud-itonami-iso3166-hrv/ComplianceObligation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a compliance obligation as fulfilled and record the evidence."))
+
+  (action :cloud-itonami-iso3166-hrv/monitor-regulatory-change
+    (:target :cloud-itonami-iso3166-hrv/RegulatoryChange)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register and activate monitoring for a new regulatory change affecting compliance obligations."))
+
+)
