@@ -1,22 +1,16 @@
-export {
-  advanceMarketEntryPhase,
-  fulfillComplianceObligation,
-  monitorRegulatoryChange,
-  registerOperatorEntity,
-  submitForeignInvestmentApproval,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  ComplianceObligation,
-  ForeignInvestmentApproval,
-  MarketEntryPhase,
-  OperatorEntity,
-  ProcurementProcedure,
-  RegulatoryChange,
+  RepositoryAnchor,
+  Iso3166HrvConceptNode,
+  Iso3166HrvCrosswalkEdge,
+  Iso3166HrvReceipt,
+  Iso3166HrvSchemeEntry,
+  BunruiTaikeiScheme,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';
